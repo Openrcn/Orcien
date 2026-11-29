@@ -145,11 +145,16 @@ type ConfigOption struct {
 	Key         string   `json:"key"`
 	Name        string   `json:"name"`
 	Description string   `json:"description"`
-	Type        string   `json:"type"` // "text", "number", "boolean", "select"
+	Type        string   `json:"type"` // "text", "number", "range", "boolean", "select"
 	Default     string   `json:"default"`
 	Min         *float64 `json:"min,omitempty"`
 	Max         *float64 `json:"max,omitempty"`
+	Step        *float64 `json:"step,omitempty"`
 	Options     []string `json:"options,omitempty"`
+	// Important is a display hint for clients: options marked important
+	// belong in the always-visible settings card, the rest in collapsed
+	// advanced settings. It never implies the value is required.
+	Important bool `json:"important,omitempty"`
 }
 
 // PropertySchema describes a single property in an object schema.

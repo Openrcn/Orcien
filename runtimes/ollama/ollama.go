@@ -259,6 +259,7 @@ func (v *OllamaRuntime) GetAdvancedConfigSchema(task core.ModelTask) []core.Conf
 			Description: "Maximum number of parallel requests the model can handle simultaneously",
 			Type:        "number",
 			Default:     "2",
+			Important:   true,
 		},
 		{
 			Key:         "context_length",
@@ -266,6 +267,7 @@ func (v *OllamaRuntime) GetAdvancedConfigSchema(task core.ModelTask) []core.Conf
 			Description: "Maximum context window size (e.g. 4096, 8192). Increasing this uses significantly more VRAM.",
 			Type:        "number",
 			Default:     "4096",
+			Important:   true,
 		},
 	}
 }

@@ -52,7 +52,7 @@ func validateAdvancedConfig(config map[string]string, schema []core.ConfigOption
 
 func validateOption(option core.ConfigOption, raw string) []string {
 	switch option.Type {
-	case "number":
+	case "number", "range":
 		value, err := strconv.ParseFloat(raw, 64)
 		if err != nil {
 			return []string{fmt.Sprintf("%s must be a number, got %q", option.Key, raw)}

@@ -126,23 +126,23 @@ func (r *SGLangRuntime) textGenerationSchema() []core.ConfigOption {
 		{
 			Key: "mem_fraction_static", Name: "GPU Memory Fraction",
 			Description: "Fraction of GPU memory reserved for weights and the KV cache. Leave empty for SGLang's automatic sizing (recommended).",
-			Type:        "number", Default: "",
-			Min: floatPtr(0.1), Max: floatPtr(1.0),
+			Type:        "range", Default: "",
+			Min: floatPtr(0.1), Max: floatPtr(1.0), Step: floatPtr(0.05), Important: true,
 		},
 		{
 			Key: "context_length", Name: "Max Context Length",
 			Description: "Maximum sequence length. Leave empty to use the model's native maximum.", Type: "number", Default: "",
-			Min: floatPtr(512),
+			Min: floatPtr(512), Important: true,
 		},
 		{
 			Key: "tensor_parallel", Name: "Tensor Parallel Size",
 			Description: "Number of GPUs used to shard the model (0=disabled).", Type: "select", Default: "0",
-			Options: []string{"0", "2", "4", "8"},
+			Options: []string{"0", "2", "4", "8"}, Important: true,
 		},
 		{
 			Key: "dtype", Name: "Data Type",
 			Description: "Weight and activation data type used by SGLang.", Type: "select", Default: "auto",
-			Options: []string{"auto", "float16", "bfloat16"},
+			Options: []string{"auto", "float16", "bfloat16"}, Important: true,
 		},
 		{
 			Key: "kv_cache_dtype", Name: "KV Cache Data Type",

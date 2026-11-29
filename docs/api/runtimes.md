@@ -78,20 +78,24 @@ curl -X GET "http://localhost:27100/api/v1/runtimes/schema?runtime=vllm"
       "key": "gpu_memory_utilization",
       "name": "GPU Memory Utilization",
       "description": "Fraction of GPU VRAM to allocate for the model and KV cache.",
-      "type": "number",
+      "type": "range",
       "default": "0.80",
       "min": 0.1,
       "max": 1.0,
+      "step": 0.05,
+      "important": true,
       "options": null
     },
     {
-      "key": "enable_prefix_caching",
-      "name": "Prefix Caching",
-      "description": "Automatically cache system prompts and shared prefixes.",
-      "type": "boolean",
-      "default": "true",
-      "min": null,
+      "key": "max_model_len",
+      "name": "Max Context Length",
+      "description": "Maximum sequence length. Leave empty to let vLLM automatically use the model's default maximum.",
+      "type": "number",
+      "default": "",
+      "min": 512,
       "max": null,
+      "step": null,
+      "important": true,
       "options": null
     },
     {
@@ -102,15 +106,35 @@ curl -X GET "http://localhost:27100/api/v1/runtimes/schema?runtime=vllm"
       "default": "0",
       "min": null,
       "max": null,
+      "step": null,
+      "important": true,
       "options": [
         "0",
         "2",
         "4",
         "8"
       ]
+    },
+    {
+      "key": "kv_cache_dtype",
+      "name": "KV Cache Data Type",
+      "description": "Optional KV cache precision.",
+      "type": "select",
+      "default": "auto",
+      "min": null,
+      "max": null,
+      "step": null,
+      "important": false,
+      "options": [
+        "auto",
+        "fp8"
+      ]
     }
   ]
 }
 ```
 > [!NOTE]
-> The schema directly matches the `core.ConfigOption` struct. The frontend uses this array to dynamically build the Advanced Settings form during workload creation.
+> The schema directly matches the `core.ConfigOption` struct. The frontend uses this array to dynamically build the settings form during workload creation.
+>
+> - `important: true` marks options that belong in the always-visible settings card; the rest collapse into "Advanced settings". It is a display hint only — it never implies the value is required (empty values fall back to the runtime default).
+> - `type: "range"` renders a slider; clients without slider support should fall back to a plain number input. `min`/`max`/`step` carry the slider bounds.

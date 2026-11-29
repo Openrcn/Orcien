@@ -13,11 +13,14 @@ export interface ConfigOption {
   key: string;
   name: string;
   description: string;
-  type: "number" | "boolean" | "text" | "select" | string;
+  type: "number" | "range" | "boolean" | "text" | "select" | string;
   default: string;
   min?: number;
   max?: number;
+  step?: number;
   options?: string[];
+  /** Backend hint: show in the always-open Settings card, not advanced. */
+  important?: boolean;
 }
 
 interface AdvancedConfigSectionProps {

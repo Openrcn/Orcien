@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Eye, EyeOff, Upload } from "lucide-react";
 import { cn } from "cn";
 import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import {
   Select,
   SelectContent,
@@ -96,6 +97,17 @@ export function ProviderFieldInput({
   }
 
   const isPassword = field.type === "password";
+
+  if (field.type === "number") {
+    return (
+      <NumberInput
+        placeholder={field.placeholder || field.default || ""}
+        value={String(value ?? field.default ?? "")}
+        onValueChange={(v) => onChange(field.key, v)}
+        autoComplete="off"
+      />
+    );
+  }
 
   return (
     <div className="relative">

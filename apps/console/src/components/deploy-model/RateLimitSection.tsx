@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Activity, ChevronDown } from "lucide-react";
 import { cn } from "cn";
-import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { K } from "@/components/providers/kit";
 
 /** Effective ingress policy for model inference, published by the gateway. */
@@ -98,14 +98,13 @@ export function RateLimitSection({
               >
                 Requests per minute
               </label>
-              <Input
+              <NumberInput
                 id="requests-per-minute"
-                type="number"
                 min={0}
                 max={maxRpm || undefined}
-                value={requestsPerMinute}
-                onChange={(e) => {
-                  const next = toCount(e.target.value, requestsPerMinute);
+                value={String(requestsPerMinute)}
+                onValueChange={(v) => {
+                  const next = toCount(v, requestsPerMinute);
                   onRequestsPerMinuteChange(
                     maxRpm && maxRpm > 0 ? Math.min(maxRpm, next) : next,
                   );
@@ -113,7 +112,6 @@ export function RateLimitSection({
                 placeholder={
                   defaults ? String(defaults.requestsPerMinute) : undefined
                 }
-                className="text-[13px]"
               />
               <p className="text-[11px] text-mut">
                 Sustained limit for the whole endpoint, shared across replicas.
@@ -130,18 +128,16 @@ export function RateLimitSection({
               >
                 Burst requests
               </label>
-              <Input
+              <NumberInput
                 id="burst-requests"
-                type="number"
                 min={0}
-                value={burstRequests}
-                onChange={(e) =>
-                  onBurstRequestsChange(toCount(e.target.value, burstRequests))
+                value={String(burstRequests)}
+                onValueChange={(v) =>
+                  onBurstRequestsChange(toCount(v, burstRequests))
                 }
                 placeholder={
                   defaults ? String(defaults.burstRequests) : undefined
                 }
-                className="text-[13px]"
               />
               <p className="text-[11px] text-mut">
                 Short burst allowance on top of the sustained rate.
@@ -155,20 +151,18 @@ export function RateLimitSection({
               >
                 Max concurrent requests
               </label>
-              <Input
+              <NumberInput
                 id="max-concurrent-requests"
-                type="number"
                 min={0}
-                value={maxConcurrentRequests}
-                onChange={(e) =>
+                value={String(maxConcurrentRequests)}
+                onValueChange={(v) =>
                   onMaxConcurrentRequestsChange(
-                    toCount(e.target.value, maxConcurrentRequests),
+                    toCount(v, maxConcurrentRequests),
                   )
                 }
                 placeholder={
                   defaults ? String(defaults.maxConcurrentRequests) : undefined
                 }
-                className="text-[13px]"
               />
               <p className="text-[11px] text-mut">
                 Requests in flight at once, including streaming responses.

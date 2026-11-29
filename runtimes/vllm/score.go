@@ -41,23 +41,23 @@ func (v *VLLMRuntime) scoreSchema() []core.ConfigOption {
 		},
 		{
 			Key: "gpu_memory_utilization", Name: "GPU Memory Utilization",
-			Description: "Fraction of GPU VRAM to allocate to the model.", Type: "number", Default: "0.80",
-			Min: floatPtr(0.1), Max: floatPtr(1.0),
+			Description: "Fraction of GPU VRAM to allocate to the model.", Type: "range", Default: "0.80",
+			Min: floatPtr(0.1), Max: floatPtr(1.0), Step: floatPtr(0.05), Important: true,
 		},
 		{
 			Key: "max_model_len", Name: "Maximum Input Tokens",
 			Description: "Optional lower limit for input tokens. Leave empty to use the model's native maximum.", Type: "number", Default: "",
-			Min: floatPtr(1),
+			Min: floatPtr(1), Important: true,
 		},
 		{
 			Key: "dtype", Name: "Data Type",
 			Description: "Weight and activation data type used by vLLM.", Type: "select", Default: "auto",
-			Options: []string{"auto", "float16", "bfloat16"},
+			Options: []string{"auto", "float16", "bfloat16"}, Important: true,
 		},
 		{
 			Key: "tensor_parallel", Name: "Tensor Parallel Size",
 			Description: "Number of GPUs used for the model (0=automatic).", Type: "select", Default: "0",
-			Options: []string{"0", "2", "4", "8"},
+			Options: []string{"0", "2", "4", "8"}, Important: true,
 		},
 		{
 			Key: "max_num_seqs", Name: "Maximum Concurrent Sequences",

@@ -82,17 +82,18 @@ func (v *VLLMRuntime) textGenerationSchema() []core.ConfigOption {
 	return []core.ConfigOption{
 		{
 			Key: "gpu_memory_utilization", Name: "GPU Memory Utilization",
-			Description: "Fraction of GPU VRAM to allocate for the model and KV cache.", Type: "number", Default: "0.80",
-			Min: floatPtr(0.1), Max: floatPtr(1.0),
+			Description: "Fraction of GPU VRAM to allocate for the model and KV cache.", Type: "range", Default: "0.80",
+			Min: floatPtr(0.1), Max: floatPtr(1.0), Step: floatPtr(0.05), Important: true,
 		},
 		{
 			Key: "max_model_len", Name: "Max Context Length",
 			Description: "Maximum sequence length. Leave empty to let vLLM automatically use the model's default maximum.", Type: "number", Default: "",
-			Min: floatPtr(512),
+			Min: floatPtr(512), Important: true,
 		},
 		{
 			Key: "enable_prefix_caching", Name: "Prefix Caching",
 			Description: "Automatically cache system prompts and shared prefixes.", Type: "boolean", Default: "true",
+			Important: true,
 		},
 		{
 			Key: "cpu_offload_gb", Name: "CPU Offload (GB)",
@@ -105,7 +106,7 @@ func (v *VLLMRuntime) textGenerationSchema() []core.ConfigOption {
 		{
 			Key: "tensor_parallel", Name: "Tensor Parallel Size",
 			Description: "Number of GPUs to use (0=Disable, 2, 4, 8).", Type: "select", Default: "0",
-			Options: []string{"0", "2", "4", "8"},
+			Options: []string{"0", "2", "4", "8"}, Important: true,
 		},
 		{
 			Key: "tool_parser", Name: "Tool Parser (Advanced)",
@@ -129,6 +130,7 @@ func (v *VLLMRuntime) textGenerationSchema() []core.ConfigOption {
 		{
 			Key: "max_num_seqs", Name: "Maximum Concurrent Sequences",
 			Description: "Maximum number of text generation requests processed concurrently. Leave empty to use vLLM's default.", Type: "number", Default: "",
+			Important: true,
 		},
 		{
 			Key: "max_num_batched_tokens", Name: "Maximum Batched Tokens",

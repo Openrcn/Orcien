@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "cn";
 import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import {
   Select,
   SelectContent,
@@ -388,17 +389,16 @@ export function ComputeSection({
                                   Persistent volume
                                 </label>
                                 <div className="flex items-center gap-3">
-                                  <Input
-                                    type="number"
+                                  <NumberInput
                                     min={10}
                                     max={1000}
-                                    value={volumeSizeGb}
-                                    onChange={(e) =>
+                                    value={String(volumeSizeGb)}
+                                    onValueChange={(v) =>
                                       onVolumeSizeGbChange(
-                                        parseInt(e.target.value, 10) || 50,
+                                        parseInt(v, 10) || 50,
                                       )
                                     }
-                                    className="w-36 text-[13px]"
+                                    className="w-36"
                                   />
                                   <span className="text-[12px] text-mut">
                                     GB mounted storage
@@ -657,15 +657,19 @@ function ProviderFieldInput({
     );
   }
 
+  if (field.type === "number") {
+    return (
+      <NumberInput
+        value={currentValue}
+        onValueChange={(v) => onChange(field.key, v)}
+        placeholder={field.placeholder || field.default || ""}
+      />
+    );
+  }
+
   return (
     <Input
-      type={
-        field.type === "number"
-          ? "number"
-          : field.type === "password"
-            ? "password"
-            : "text"
-      }
+      type={field.type === "password" ? "password" : "text"}
       placeholder={field.placeholder || field.default || ""}
       value={currentValue}
       onChange={(e) => onChange(field.key, e.target.value)}

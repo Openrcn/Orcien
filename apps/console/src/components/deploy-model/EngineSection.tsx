@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Box, ChevronDown, Settings2 } from "lucide-react";
 import { cn } from "cn";
 import { Input } from "@/components/ui/input";
+import { NumberInput, decimalsOf } from "@/components/ui/number-input";
+import { Slider } from "@/components/ui/slider";
 import {
   Select,
   SelectContent,
@@ -28,20 +30,6 @@ interface EngineSectionProps {
   engineMeta?: EngineMeta | null;
 }
 
-/* Keys that are commonly tuned and belong in the always-open Settings card. */
-const IMPORTANT_KEYS = new Set([
-  "gpu_memory_utilization",
-  "mem_fraction_static",
-  "max_model_len",
-  "context_length",
-  "num_parallel",
-  "dtype",
-  "tensor_parallel",
-  "max_num_seqs",
-  "enable_prefix_caching",
-  "cuda_graphs",
-]);
-
 /* Engine step: engine info · Settings (open) · Advanced settings · Container */
 export function EngineSection({
   runtime,
@@ -60,14 +48,10 @@ export function EngineSection({
   // `api_key` is owned by the Deployment step, never duplicated here.
   const options = schema.filter((opt) => opt.key !== "api_key");
 
-  let important = options.filter((opt) => IMPORTANT_KEYS.has(opt.key));
-  let advanced = options.filter((opt) => !IMPORTANT_KEYS.has(opt.key));
-
-  // Unknown runtime schemas: keep the first few visible, rest advanced.
-  if (important.length === 0 && options.length > 0) {
-    important = options.slice(0, 3);
-    advanced = options.slice(3);
-  }
+  // The backend marks which options belong in the always-open Settings card
+  // (`important: true` in the runtime schema); everything else is advanced.
+  const important = options.filter((opt) => opt.important === true);
+  const advanced = options.filter((opt) => opt.important !== true);
 
   const container = getEngineMeta(runtime, engineMeta);
 
@@ -312,15 +296,20 @@ function EngineField({
             ))}
           </SelectContent>
         </Select>
+      ) : option.type === "range" ? (
+        <RangeField
+          option={option}
+          value={currentValue ?? ""}
+          onChange={onChange}
+        />
       ) : option.type === "number" ? (
-        <Input
-          type="number"
+        <NumberInput
+          value={currentValue ?? ""}
           min={option.min}
           max={option.max}
-          value={currentValue ?? ""}
-          onChange={(e) => onChange(option.key, e.target.value)}
+          step={option.step}
+          onValueChange={(v) => onChange(option.key, v)}
           placeholder={String(option.default ?? "")}
-          className="text-[13px]"
         />
       ) : (
         <Input
@@ -331,6 +320,68 @@ function EngineField({
           className="font-mono text-[13px]"
         />
       )}
+    </div>
+  );
+}
+
+/* Range option: slider + exact value box. Falls back to a plain number
+   field when the schema carries no usable bounds. */
+function RangeField({
+  option,
+  value,
+  onChange,
+}: {
+  option: ConfigOption;
+  value: string;
+  onChange: (key: string, value: string) => void;
+}) {
+  if (
+    option.min === undefined ||
+    option.max === undefined ||
+    option.max <= option.min
+  ) {
+    return (
+      <NumberInput
+        value={value}
+        min={option.min}
+        max={option.max}
+        step={option.step}
+        onValueChange={(v) => onChange(option.key, v)}
+        placeholder={option.default || ""}
+      />
+    );
+  }
+
+  const min = option.min;
+  const max = option.max;
+  const step = option.step ?? (max - min <= 1 ? 0.01 : 1);
+  const decimals = decimalsOf(step);
+  const parsed = value.trim() === "" ? null : Number(value);
+  const sliderValue =
+    parsed !== null && Number.isFinite(parsed)
+      ? Math.min(Math.max(parsed, min), max)
+      : min;
+
+  return (
+    <div className="flex items-center gap-3">
+      <Slider
+        value={sliderValue}
+        min={min}
+        max={max}
+        step={step}
+        onValueChange={(next) =>
+          onChange(option.key, String(Number(next.toFixed(decimals))))
+        }
+      />
+      <NumberInput
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        onValueChange={(v) => onChange(option.key, v)}
+        placeholder={option.default || "auto"}
+        className="w-28 shrink-0"
+      />
     </div>
   );
 }
