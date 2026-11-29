@@ -17,3 +17,10 @@ func TestDeploymentRouteKeyRejectsEmptyLabels(t *testing.T) {
 		t.Fatal("expected invalid deployment label error")
 	}
 }
+
+func TestNormalizeRouteKeyPreservesLabelSeparators(t *testing.T) {
+	got := NormalizeRouteKey("Llama.Chat..Acme_Labs")
+	if got != "llama.chat.acme-labs" {
+		t.Fatalf("got %q", got)
+	}
+}

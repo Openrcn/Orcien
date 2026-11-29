@@ -126,6 +126,32 @@ If a spec requests `gpu: true`, Docker runs the NVIDIA prestart hook. On hosts w
 a usable GPU (including WSL without GPU adapters) container creation fails. Deploy such
 workloads with GPU disabled, or run the agent on a GPU-capable host.
 
+## Model-call API
+
+Model deployments are exposed through a fixed API surface instead of the runtime's
+full HTTP API. On a deployment host such as `llama.default.orcn.dev` the ingress
+serves only:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/v1/chat/completions` | OpenAI-compatible chat, including SSE streaming |
+| `POST` | `/chat/run` | Orcien's first-party alias with the same request/response shape |
+| `GET` | `/v1/models` | Transparent proxy to the runtime's own model list |
+
+Any other path returns a JSON `404`. `workload` deployments (web apps, UIs) keep
+their full HTTP surface.
+
+The request `model` field is pinned to the deployment's model, so clients can send
+any placeholder value. Tool calls, reasoning options, guided decoding, and other
+runtime-specific fields are forwarded unchanged.
+
+### Development-only raw passthrough
+
+Set `INGRESS_DEV_WILDCARD=true` with `APP_ENV=development` to enable
+`/__dev/<path>`, which proxies verbatim to the deployment root. It is blocked in
+every other environment. The registration can also be removed entirely by
+commenting the dev block in `services/ingress/server.go`.
+
 ## Environment variables
 
 | Variable | Default | Purpose |
@@ -133,6 +159,9 @@ workloads with GPU disabled, or run the agent on a GPU-capable host.
 | `API_PORT` | `27100` | Gateway API port |
 | `INGRESS_PORT` | `27101` | Public ingress port |
 | `APP_DOMAIN` | `orcn.dev` | Base domain for public routes |
+| `APP_ENV` | `development` | Environment name; gates the dev-only ingress surface |
+| `INGRESS_DEV_WILDCARD` | `false` | Enable `/__dev/<path>` in development |
+| `INGRESS_MAX_REQUEST_BODY_BYTES` | `33554432` | Maximum buffered model-call request body |
 | `DATABASE_DSN` | `orcn.db` | Database connection (SQLite by default) |
 | `CONTROL_PLANE_URL` | `http://127.0.0.1:27100` | Gateway URL used by the ingress |
 | `INTERNAL_API_TOKEN` | `orcn-dev-internal-token` | Service-to-service token |

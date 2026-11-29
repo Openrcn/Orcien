@@ -21,6 +21,22 @@ func SlugLabel(value string) string {
 	return strings.Trim(slug, "-")
 }
 
+// NormalizeRouteKey slugifies each label of a dotted route key while preserving
+// the label separators. Applying SlugLabel to a whole key would turn
+// "llama.default" into "llama-default" and collide distinct routes.
+func NormalizeRouteKey(value string) string {
+	labels := strings.Split(strings.TrimSpace(value), ".")
+	normalized := make([]string, 0, len(labels))
+	for _, label := range labels {
+		slug := SlugLabel(label)
+		if slug == "" {
+			continue
+		}
+		normalized = append(normalized, slug)
+	}
+	return strings.Join(normalized, ".")
+}
+
 // DeploymentRouteKey returns the public hostname without the configured base
 // domain, for example "llama-chat.default".
 func DeploymentRouteKey(deploymentName, organizationName string) (string, error) {

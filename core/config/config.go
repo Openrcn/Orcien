@@ -8,8 +8,14 @@ import (
 	"github.com/joho/godotenv"
 )
 
+const (
+	defaultAppEnv              = "development"
+	defaultMaxRequestBodyBytes = 32 << 20 // 32 MiB
+)
+
 type Config struct {
 	AppDomain       string
+	AppEnv          string
 	APIPort         int
 	IngressPort     int
 	DatabaseDSN     string
@@ -38,7 +44,13 @@ type Config struct {
 	IngressInferenceGlobalRPM         int
 	IngressWorkloadGlobalConcurrent   int
 	IngressInferenceGlobalConcurrent  int
-	InternalAPIToken                  string
+
+	// Ingress model-call API behavior. The dev wildcard is opt-in and is also
+	// blocked outside a development environment.
+	IngressDevWildcard         bool
+	IngressMaxRequestBodyBytes int64
+
+	InternalAPIToken string
 }
 
 func LoadConfig() (*Config, error) {
@@ -51,6 +63,7 @@ func LoadConfig() (*Config, error) {
 
 	cfg := &Config{
 		AppDomain:       getEnv("APP_DOMAIN", "orcn.dev"),
+		AppEnv:          getEnv("APP_ENV", defaultAppEnv),
 		APIPort:         getEnvAsInt("API_PORT", 27100),
 		IngressPort:     getEnvAsInt("INGRESS_PORT", 27101),
 		DatabaseDSN:     getEnv("DATABASE_DSN", "orcn.db"),
@@ -76,7 +89,10 @@ func LoadConfig() (*Config, error) {
 		IngressInferenceGlobalRPM:         getEnvAsInt("INGRESS_INFERENCE_GLOBAL_RPM", 0),
 		IngressWorkloadGlobalConcurrent:   getEnvAsInt("INGRESS_WORKLOAD_GLOBAL_CONCURRENT", 0),
 		IngressInferenceGlobalConcurrent:  getEnvAsInt("INGRESS_INFERENCE_GLOBAL_CONCURRENT", 0),
-		InternalAPIToken:                  internalToken,
+
+		IngressDevWildcard:         getEnvAsBool("INGRESS_DEV_WILDCARD", false),
+		IngressMaxRequestBodyBytes: int64(getEnvAsInt("INGRESS_MAX_REQUEST_BODY_BYTES", defaultMaxRequestBodyBytes)),
+		InternalAPIToken:           internalToken,
 	}
 
 	// Burst defaults follow the RPM default when not explicitly configured.
@@ -115,4 +131,19 @@ func getEnvAsInt(key string, defaultVal int) int {
 		}
 	}
 	return defaultVal
+}
+
+func getEnvAsBool(key string, defaultVal bool) bool {
+	value, exists := os.LookupEnv(key)
+	if !exists {
+		return defaultVal
+	}
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "1", "true", "yes", "on":
+		return true
+	case "0", "false", "no", "off":
+		return false
+	default:
+		return defaultVal
+	}
 }
